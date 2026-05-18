@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Functional and Non-Functional Requirements Draft</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #183153;
+      --muted: #5f6f86;
+      --line: #d9e1ec;
+      --accent: #163a70;
+      --accent-soft: #eaf1fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eef3f9 0%, #f7f9fc 100%);
+      color: var(--text);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .hero,
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(22, 58, 112, 0.07);
+    }
+
+    .hero {
+      padding: 40px;
+    }
+
+    .section {
+      margin-top: 28px;
+      padding: 32px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 30px;
+      color: var(--accent);
+    }
+
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    ul {
+      margin: 0 0 16px 22px;
+      padding: 0;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.95em;
+    }
+
+    .mermaid-wrap {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fbfcfe;
+      overflow-x: auto;
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #f8fbff;
+      border: 1px solid #d7e4f7;
+    }
+
+    .note {
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .hero, .section {
+        padding: 24px;
+        border-radius: 18px;
+      }
+
+      h1 { font-size: 34px; }
+      .subtitle { font-size: 20px; }
+      h2 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">System Analysis Draft</p>
+      <h1>Functional and Non-Functional Requirements</h1>
+      <p class="subtitle">Digital Custody Platform</p>
+    </section>
+
+    <section class="section">
+      <h2>1. Purpose</h2>
+      <p>Настоящий документ фиксирует функциональные и нефункциональные требования к MVP-видению Digital Custody Platform как регулируемого кастодиального и расчетного контура для операций с цифровыми активами.</p>
+      <p>Документ не описывает полный production-grade контур со всей инфраструктурной детализацией. Его цель — показать верхнеуровневую системную декомпозицию, ключевые контейнеры, основные функциональные возможности системы и архитектурные ограничения, которые напрямую влияют на проектирование платформы и Broker API Gateway.</p>
+    </section>
+
+    <section class="section">
+      <h2>2. Technical Context</h2>
+      <p>В рамках MVP платформа рассматривается как B2B-контур, через который лицензированные Брокеры инициируют операции с цифровыми активами, а сама платформа обеспечивает внутренний учет, контроль состояний активов, взаимодействие с внешними транспортными сетями, комплаенс-проверки, клиринговые расчеты и регуляторную отчетность.</p>
+      <p>Система не включает пользовательский frontend для конечного инвестора. Точкой входа является информационная система Брокера, которая взаимодействует с платформой по защищенному интеграционному каналу. Внутри платформы функциональность распределяется между несколькими крупными контейнерами уровня C4 Level 2. Внешние системы включают Exchange, Clearing, AML Provider, Blockchain Networks и Regulator-facing channels.</p>
+      <div class="callout">
+        <strong>Фокус MVP:</strong>
+        <ul>
+          <li>показать доменную модель и системную декомпозицию;</li>
+          <li>зафиксировать основные functional и non-functional requirements;</li>
+          <li>выделить Broker API Gateway как основной интеграционный срез для дальнейшей детализации и FastAPI/Swagger prototype.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Context Diagram (C4 Level 2 / Container View)</h2>
+      <p class="note">На данном уровне показываются основные контейнеры внутри платформы и их взаимодействие с внешними системами. Это не deployment-диаграмма и не low-level technical design.</p>
+      <div class="mermaid-wrap">
+        <pre class="mermaid">
+flowchart LR
+    Broker["Broker Information System"]
+    Exchange["Exchange"]
+    Clearing["Clearing"]
+    AML["AML Provider"]
+    Blockchain["Blockchain Networks"]
+    Regulator["Regulator"]
+
+    subgraph DCP["Digital Custody Platform"]
+        Gateway["Broker API Gateway"]
+        Ledger["Ledger Service"]
+        Tx["Transaction Processing Service"]
+        Compliance["Compliance Service"]
+        Settlement["Settlement Service"]
+        Reporting["Reporting & Audit Service"]
+    end
+
+    Broker -->|"Signed business requests"| Gateway
+    Gateway -->|"Validated requests"| Tx
+    Gateway -->|"Balance/status queries"| Ledger
+    Tx -->|"Accounting effects"| Ledger
+    Tx -->|"AML screening requests"| Compliance
+    Compliance --> AML
+    Tx -->|"Outbound / inbound transport handling"| Blockchain
+    Settlement -->|"Postings / holds"| Ledger
+    Clearing -->|"Settlement instructions"| Settlement
+    Tx -->|"Confirmed trading limits"| Exchange
+    Reporting -->|"Regulatory reports / notifications"| Regulator
+    Ledger -->|"Operational data"| Reporting
+    Compliance -->|"Blocked / suspicious operation data"| Reporting
+        </pre>
+      </div>
+      <div class="callout">
+        <strong>Container interpretation:</strong>
+        <ul>
+          <li><code>Broker API Gateway</code> — внешний B2B entry point для запросов Брокеров. Основная внешняя интеграция: <code>Broker Information System</code>.</li>
+          <li><code>Ledger Service</code> — контур учета прав, обязательств, состояний балансов и холдов. Основные внутренние потребители: <code>Transaction Processing Service</code>, <code>Settlement Service</code>, <code>Reporting & Audit Service</code>.</li>
+          <li><code>Transaction Processing Service</code> — orchestration для deposit, withdrawal, exchange allocation и связанных статусов. Основные внешние интеграции: <code>Blockchain Networks</code>, <code>Exchange</code>. Основные внутренние интеграции: <code>Ledger Service</code>, <code>Compliance Service</code>.</li>
+          <li><code>Compliance Service</code> — AML screening, quarantine, freeze и manual review flows. Основная внешняя интеграция: <code>AML Provider</code>. Основные внутренние интеграции: <code>Transaction Processing Service</code>, <code>Reporting & Audit Service</code>.</li>
+          <li><code>Settlement Service</code> — обработка settlement instructions и off-chain расчеты. Основная внешняя интеграция: <code>Clearing</code>. Основная внутренняя интеграция: <code>Ledger Service</code>.</li>
+          <li><code>Reporting & Audit Service</code> — аудит, регуляторная отчетность и поддержка контрольных процедур. Основная внешняя интеграция: <code>Regulator</code>. Основные внутренние источники данных: <code>Ledger Service</code>, <code>Compliance Service</code>.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <strong>Actors and integration contours:</strong>
+        <ul>
+          <li><code>Broker Information System</code> — основной внешний B2B actor, инициирующий операции и получающий статусы через <code>Broker API Gateway</code>.</li>
+          <li><code>Exchange</code> — внешний торговый контур, получающий подтвержденные лимиты на основании обеспечения внутри платформы.</li>
+          <li><code>Clearing</code> — внешний расчетный контур, направляющий обязательные settlement instructions.</li>
+          <li><code>AML Provider</code> — внешний compliance-контур, используемый для скоринга адресов и транзакций.</li>
+          <li><code>Blockchain Networks</code> — внешние транспортные сети для операций ввода и вывода цифровых активов.</li>
+          <li><code>Regulator</code> — внешний надзорный и отчетный контур, взаимодействующий с платформой через отчетность, предписания и контрольные механизмы.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Functional Requirements</h2>
+
+      <h3>4.1 Broker Integration</h3>
+      <ul>
+        <li><code>FR-01</code> Система должна предоставлять выделенный B2B API-контур для интеграции с информационными системами Брокеров.</li>
+        <li><code>FR-02</code> Система должна принимать только авторизованные запросы от зарегистрированных Брокеров и уполномоченных участников.</li>
+        <li><code>FR-03</code> Система должна поддерживать прием внешних бизнес-поручений, запросов статуса, реквизитов для ввода и запросов на выделение лимитов.</li>
+        <li><code>FR-04</code> Система должна обеспечивать трассируемость каждого внешнего запроса через уникальный идентификатор операции.</li>
+      </ul>
+
+      <h3>4.2 Ledger and Balance Management</h3>
+      <ul>
+        <li><code>FR-05</code> Система должна обеспечивать внутренний учет прав и обязательств участников в кастодиальном контуре.</li>
+        <li><code>FR-06</code> Система должна поддерживать учет состояний активов, включая как минимум свободный остаток, захолдированные средства и ограниченные к использованию активы.</li>
+        <li><code>FR-07</code> Система должна исключать исполнение операций при отсутствии достаточного доступного остатка.</li>
+        <li><code>FR-08</code> Система должна фиксировать все изменения балансов и состояний активов внутри внутреннего учетного контура.</li>
+      </ul>
+
+      <h3>4.3 Deposit and Withdrawal Processing</h3>
+      <ul>
+        <li><code>FR-09</code> Система должна поддерживать выделение реквизитов для ввода цифровых активов в поддерживаемых транспортных сетях.</li>
+        <li><code>FR-10</code> Система должна поддерживать обработку входящих транзакций и финализацию зачисления только после выполнения внутренних правил подтверждения.</li>
+        <li><code>FR-11</code> Система должна поддерживать операции вывода активов во внешние сети только после внутренней валидации, резервирования активов и compliance-контроля.</li>
+        <li><code>FR-12</code> Система должна обеспечивать статусную обработку long-running операций ввода и вывода активов.</li>
+      </ul>
+
+      <h3>4.4 Exchange Allocation and Holds</h3>
+      <ul>
+        <li><code>FR-13</code> Система должна поддерживать выделение обеспеченных торговых лимитов для Биржи.</li>
+        <li><code>FR-14</code> Система должна поддерживать создание, удержание, rollback и release целевых холдов в зависимости от результата бизнес-операции.</li>
+        <li><code>FR-15</code> Система должна передавать в Биржу только подтвержденные лимиты, обеспеченные активами внутри кастодиального контура.</li>
+      </ul>
+
+      <h3>4.5 Settlement Processing</h3>
+      <ul>
+        <li><code>FR-16</code> Система должна принимать settlement instructions от Клиринга и исполнять их внутри внутреннего расчетного контура.</li>
+        <li><code>FR-17</code> Система должна поддерживать контроль покрытия обязательств перед исполнением расчетного пула.</li>
+        <li><code>FR-18</code> Система должна обеспечивать атомарное переоформление прав по результатам торгов без вовлечения внешних блокчейн-сетей.</li>
+      </ul>
+
+      <h3>4.6 Compliance and Exception Handling</h3>
+      <ul>
+        <li><code>FR-19</code> Система должна обеспечивать автоматический AML-контроль входящих и исходящих операций.</li>
+        <li><code>FR-20</code> Система должна поддерживать сценарии quarantine, freeze, manual review, final reject и controlled release для подозрительных операций.</li>
+        <li><code>FR-21</code> Система должна обеспечивать передачу данных о заблокированных и подозрительных операциях в контур отчетности и контроля.</li>
+      </ul>
+
+      <h3>4.7 Reconciliation, Audit and Reporting</h3>
+      <ul>
+        <li><code>FR-22</code> Система должна поддерживать регламентную сверку внутренних обязательств с контролируемыми внешними активами.</li>
+        <li><code>FR-23</code> Система должна поддерживать некорректируемый аудит юридически значимых и операционно критичных действий.</li>
+        <li><code>FR-24</code> Система должна обеспечивать формирование и передачу регламентированной отчетности в уполномоченные органы.</li>
+        <li><code>FR-25</code> Система должна переводить операции и процессы в безопасный режим при обнаружении критических расхождений, нарушений целостности или неподтвержденных рисков.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>5. Non-Functional Requirements</h2>
+
+      <h3>5.1 Security and Signature Model</h3>
+      <ul>
+        <li><code>NFR-01</code> Все внешние B2B-взаимодействия должны осуществляться через защищенные каналы связи в соответствии с целевым криптографическим контуром.</li>
+        <li><code>NFR-02</code> Юридически значимые внешние распоряжения должны проходить проверку подписи, сертификата и полномочий участника до начала бизнес-обработки.</li>
+        <li><code>NFR-03</code> Критические операции, связанные с внешним движением активов, должны выполняться с учетом принципа двойного контроля.</li>
+      </ul>
+
+      <h3>5.2 Reliability and Consistency</h3>
+      <ul>
+        <li><code>NFR-04</code> Система должна предотвращать некоординированные изменения балансов и состояний активов при повторных запросах, интеграционных сбоях и частичных ошибках.</li>
+        <li><code>NFR-05</code> Система должна обеспечивать идемпотентную обработку повторно отправленных внешних запросов.</li>
+        <li><code>NFR-06</code> Система должна обеспечивать атомарность внутренних расчетных и учетных операций там, где это требуется бизнес-правилами.</li>
+      </ul>
+
+      <h3>5.3 Auditability and Traceability</h3>
+      <ul>
+        <li><code>NFR-07</code> Каждая операция должна иметь сквозной идентификатор и прослеживаться от входящего запроса до итогового статуса и учетного эффекта.</li>
+        <li><code>NFR-08</code> Аудит-данные должны быть защищены от несанкционированного изменения или удаления.</li>
+      </ul>
+
+      <h3>5.4 Performance and Processing Model</h3>
+      <ul>
+        <li><code>NFR-09</code> Система должна разделять быстрые синхронные ответы по приему и валидации запроса и длительные асинхронные процессы финализации операций.</li>
+        <li><code>NFR-10</code> Long-running операции должны сопровождаться наблюдаемыми промежуточными статусами.</li>
+      </ul>
+
+      <h3>5.5 Data Localization and Compliance</h3>
+      <ul>
+        <li><code>NFR-11</code> Персональные данные и критичная связка участник-адрес-операция должны обрабатываться и храниться в допустимом регуляторном контуре на территории Российской Федерации.</li>
+        <li><code>NFR-12</code> Компоненты, взаимодействующие с публичными сетями, не должны становиться источником раскрытия персональных данных.</li>
+      </ul>
+
+      <h3>5.6 Operational Resilience</h3>
+      <ul>
+        <li><code>NFR-13</code> При обнаружении рассинхронизации, критического риска или нарушения целостности система должна переходить в fail-safe режим.</li>
+        <li><code>NFR-14</code> Система должна поддерживать журналирование, мониторинг и алертинг для критических бизнес- и интеграционных инцидентов.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true
+      }
+    });
+  </script>
+</body>
+</html>

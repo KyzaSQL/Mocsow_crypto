@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broker API Gateway Flows</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f2f5fb;
+      --border: #d7e0ef;
+      --text: #1c2740;
+      --muted: #5c6885;
+      --accent: #1f5eff;
+      --accent-soft: #eaf0ff;
+      --success: #127a52;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 14px 36px rgba(17, 24, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(31, 94, 255, 0.08), transparent 28%),
+        linear-gradient(180deg, #f9fbff 0%, #f4f7fc 100%);
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      padding: 28px 22px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    .sidebar p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-group {
+      margin-bottom: 22px;
+    }
+
+    .nav-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-links a,
+    .flow-switch {
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+    }
+
+    .nav-links a:hover,
+    .flow-switch:hover {
+      border-color: var(--border);
+      background: #fff;
+    }
+
+    .flow-switch.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(31, 94, 255, 0.18);
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 40px 44px 64px;
+    }
+
+    .hero,
+    .section,
+    .placeholder {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 34px 36px;
+      margin-bottom: 28px;
+    }
+
+    .hero .eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 920px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .section {
+      padding: 30px 32px;
+      margin-bottom: 26px;
+    }
+
+    .flow-panel {
+      display: none;
+    }
+
+    .flow-panel.is-active {
+      display: block;
+    }
+
+    .section h2 {
+      margin: 0 0 18px;
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .section h3 {
+      margin: 28px 0 12px;
+      font-size: 20px;
+    }
+
+    .section h4 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+    }
+
+    .section p,
+    .section li {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .section ul,
+    .section ol {
+      margin: 10px 0 0 20px;
+      padding: 0;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 12px;
+      color: var(--text);
+    }
+
+    .flow-steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .flow-step {
+      padding: 16px 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .flow-step strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    pre {
+      margin: 12px 0 0;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .diagram-wrap {
+      margin-top: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8ff 100%);
+      overflow-x: auto;
+    }
+
+    .sequence-svg,
+    .sequence-image {
+      display: block;
+      min-width: 1080px;
+      width: 100%;
+      height: auto;
+    }
+
+    code {
+      font-family: "SFMono-Regular", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .json-key {
+      color: #93c5fd;
+    }
+
+    .json-string {
+      color: #86efac;
+    }
+
+    .json-number {
+      color: #fca5a5;
+    }
+
+    .json-null {
+      color: #fcd34d;
+    }
+
+    .placeholder {
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      background:
+        linear-gradient(135deg, rgba(31, 94, 255, 0.03), transparent 55%),
+        #fff;
+    }
+
+    .placeholder h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .placeholder p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .content {
+        padding: 26px 18px 40px;
+      }
+
+      .hero,
+      .section,
+      .placeholder {
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Broker API Gateway</h1>
+      <p>Спецификация сценариев broker-facing интеграционного контура.</p>
+
+      <div class="nav-group">
+        <div class="nav-title">Сценарии</div>
+        <div class="nav-links">
+          <button class="flow-switch is-active" data-flow-target="withdrawal-flow">Withdrawal Flow</button>
+          <button class="flow-switch" data-flow-target="deposit-flow">Deposit Flow</button>
+          <button class="flow-switch" data-flow-target="balances-flow">Balances Flow</button>
+          <button class="flow-switch" data-flow-target="exchange-allocation-flow">Exchange Allocation Flow</button>
+          <button class="flow-switch" data-flow-target="operation-status-flow">Operation Status Flow</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="section flow-panel is-active" id="withdrawal-flow">
+        <h2>Withdrawal Flow</h2>
+
+        <h3>1. Общее описание сценария</h3>
+        <p>
+          Сценарий <code>Withdrawal Flow</code> предназначен для инициирования брокером заявки на вывод
+          цифрового актива из регулируемого кастодиального контура Депозитария во внешнюю blockchain-сеть
+          в интересах конкретного клиента.
+        </p>
+        <p>Сценарий включает:</p>
+        <ul>
+          <li>прием подписанного запроса от брокера;</li>
+          <li>проверку брокерского контекста, прав доступа и параметров операции;</li>
+          <li>резервирование (<code>hold</code>) необходимого объема актива;</li>
+          <li>запуск асинхронной обработки заявки;</li>
+          <li>предоставление брокеру статуса заявки и общего статуса операции.</li>
+        </ul>
+        <p>
+          В рамках MVP Broker API Gateway выполняет роль внешнего B2B-интеграционного слоя и не реализует
+          внутреннюю логику AML, blockchain execution и ledger-posting, а только фиксирует контракт
+          взаимодействия и модель обработки.
+        </p>
+
+        <h3>2. Sequence Diagram</h3>
+        <div class="diagram-wrap">
+          <img
+            class="sequence-image"
+            src="../assets/withdrawal-flow.png"
+            alt="Withdrawal Flow sequence diagram"
+          />
+        </div>
+
+        <h3>3. Человекочитаемый Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <strong>Шаг 1. Инициация заявки на вывод</strong>
+            Брокерская система инициирует запрос на вывод цифрового актива для конкретного клиента через метод
+            <code>POST /api/v1/withdrawal-requests</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 2. Проверка транспортного и интеграционного контекста</strong>
+            Gateway проверяет наличие обязательных заголовков, идентификатор брокера, подпись запроса,
+            временное окно допустимости запроса, идемпотентность и право брокера выполнять операцию вывода.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 3. Валидация бизнес-параметров</strong>
+            Gateway валидирует <code>client_ref</code>, <code>asset_code</code>, <code>network_code</code>,
+            <code>amount</code>, <code>destination_address</code> и <code>external_request_id</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 4. Регистрация заявки</strong>
+            После успешной проверки система регистрирует бизнес-ресурс <code>withdrawal request</code>
+            и создает соответствующую асинхронную <code>operation</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 5. Резервирование актива</strong>
+            Запрашиваемый объем переводится в состояние <code>hold</code>, чтобы исключить повторное
+            использование того же объема в других процессах до завершения обработки заявки.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 6. Возврат первичного ответа</strong>
+            Gateway возвращает ответ <code>202 Accepted</code> с <code>operation_id</code>,
+            <code>withdrawal_request_id</code>, текущим статусом и параметрами холдирования.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 7. Получение статуса заявки</strong>
+            Брокер может запросить детали конкретной заявки через
+            <code>GET /api/v1/withdrawal-requests/{withdrawal_request_id}</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 8. Получение статуса операции</strong>
+            Брокер может отслеживать общий статус асинхронной обработки через
+            <code>GET /api/v1/operations/{operation_id}</code>.
+          </div>
+        </div>
+
+        <h3>4. Endpoint 1: Create Withdrawal Request</h3>
+        <h4>Method and URL</h4>
+        <p><code>POST /api/v1/withdrawal-requests</code></p>
+
+        <h4>Purpose</h4>
+        <p>Создание новой заявки на вывод цифрового актива во внешнюю сеть в интересах клиента брокера.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>Yes</td><td>Уникальный идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>Yes</td><td>Идентификатор брокера во внешнем B2B-контуре</td></tr>
+              <tr><td><code>X-Signature</code></td><td>string</td><td>Yes</td><td>Подпись запроса брокером</td></tr>
+              <tr><td><code>X-Timestamp</code></td><td>string</td><td>Yes</td><td>Временная метка запроса для replay protection</td></tr>
+              <tr><td><code>X-Idempotency-Key</code></td><td>string</td><td>Yes</td><td>Ключ идемпотентности create-операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Request Body</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>client_ref</code></td><td>string</td><td>Yes</td><td>Идентификатор клиента у брокера</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Yes</td><td>Код цифрового актива</td></tr>
+              <tr><td><code>network_code</code></td><td>string</td><td>Yes</td><td>Код blockchain-сети</td></tr>
+              <tr><td><code>amount</code></td><td>number</td><td>Yes</td><td>Сумма вывода</td></tr>
+              <tr><td><code>destination_address</code></td><td>string</td><td>Yes</td><td>Адрес назначения во внешней сети</td></tr>
+              <tr><td><code>external_request_id</code></td><td>string</td><td>Yes</td><td>Бизнес-идентификатор запроса на стороне брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Request</h4>
+        <pre><code>{
+  <span class="json-key">"client_ref"</span>: <span class="json-string">"client_001"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"network_code"</span>: <span class="json-string">"TRON"</span>,
+  <span class="json-key">"amount"</span>: <span class="json-number">100.5</span>,
+  <span class="json-key">"destination_address"</span>: <span class="json-string">"TXYZ123456789"</span>,
+  <span class="json-key">"external_request_id"</span>: <span class="json-string">"broker_wdr_req_001"</span>
+}</code></pre>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>202 Accepted</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор асинхронной операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор заявки на вывод</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус заявки</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Человекочитаемое пояснение текущего статуса</td></tr>
+              <tr><td><code>hold_status</code></td><td>string</td><td>Статус резервирования актива</td></tr>
+              <tr><td><code>hold_amount</code></td><td>number</td><td>Объем актива, переведенный в hold</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки запроса</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_wdr_001"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"wdr_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"created"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Withdrawal request accepted for processing"</span>,
+  <span class="json-key">"hold_status"</span>: <span class="json-string">"held"</span>,
+  <span class="json-key">"hold_amount"</span>: <span class="json-number">100.5</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_wdr_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>401</code></td><td><code>UNAUTHORIZED_BROKER_REQUEST</code></td><td>Не пройдена аутентификация запроса брокера</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещено выполнять вывод</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_ASSET_OR_NETWORK</code></td><td>Брокеру недоступен данный asset/network</td></tr>
+              <tr><td><code>409</code></td><td><code>BALANCE_INSUFFICIENT_AVAILABLE_FUNDS</code></td><td>Недостаточно доступного остатка</td></tr>
+              <tr><td><code>409</code></td><td><code>DUPLICATE_REQUEST</code></td><td>Повторный бизнес-запрос</td></tr>
+              <tr><td><code>409</code></td><td><code>REQUEST_OUTSIDE_ALLOWED_TIME_WINDOW</code></td><td>Запрос пришел вне допустимого временного окна</td></tr>
+              <tr><td><code>422</code></td><td><code>VALIDATION_INVALID_DESTINATION_ADDRESS</code></td><td>Некорректный адрес назначения</td></tr>
+              <tr><td><code>503</code></td><td><code>AML_PROVIDER_UNAVAILABLE</code></td><td>Недоступен AML-провайдер</td></tr>
+              <tr><td><code>503</code></td><td><code>BLOCKCHAIN_ADAPTER_UNAVAILABLE</code></td><td>Недоступен blockchain transport adapter</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Endpoint 2: Get Withdrawal Request</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/withdrawal-requests/{withdrawal_request_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение деталей конкретной заявки на вывод и ее текущего бизнес-статуса.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>withdrawal_request_id</code></td><td>string</td><td>Yes</td><td>Идентификатор заявки на вывод</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>withdrawal_request_id</code></td><td>string</td><td>Идентификатор заявки</td></tr>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Связанная асинхронная операция</td></tr>
+              <tr><td><code>client_ref</code></td><td>string</td><td>Идентификатор клиента у брокера</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус заявки</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Пояснение статуса</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Код актива</td></tr>
+              <tr><td><code>network_code</code></td><td>string</td><td>Код сети</td></tr>
+              <tr><td><code>amount</code></td><td>number</td><td>Сумма вывода</td></tr>
+              <tr><td><code>destination_address</code></td><td>string</td><td>Адрес назначения</td></tr>
+              <tr><td><code>hold_status</code></td><td>string</td><td>Статус холдирования</td></tr>
+              <tr><td><code>hold_amount</code></td><td>number</td><td>Захолдированная сумма</td></tr>
+              <tr><td><code>transaction_hash</code></td><td>string/null</td><td>Хэш внешней транзакции, если уже создан</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"withdrawal_request_id"</span>: <span class="json-string">"wdr_001"</span>,
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_wdr_001"</span>,
+  <span class="json-key">"client_ref"</span>: <span class="json-string">"client_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"AML screening in progress"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"network_code"</span>: <span class="json-string">"TRON"</span>,
+  <span class="json-key">"amount"</span>: <span class="json-number">100.5</span>,
+  <span class="json-key">"destination_address"</span>: <span class="json-string">"TXYZ123456789"</span>,
+  <span class="json-key">"hold_status"</span>: <span class="json-string">"held"</span>,
+  <span class="json-key">"hold_amount"</span>: <span class="json-number">100.5</span>,
+  <span class="json-key">"transaction_hash"</span>: <span class="json-null">null</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_wdr_get_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к ресурсу</td></tr>
+              <tr><td><code>404</code></td><td><code>WITHDRAWAL_REQUEST_NOT_FOUND</code></td><td>Заявка не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6. Endpoint 3: Get Operation Status</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/operations/{operation_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение статуса асинхронной операции, связанной с обработкой withdrawal flow.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Yes</td><td>Идентификатор операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор операции</td></tr>
+              <tr><td><code>operation_type</code></td><td>string</td><td>Тип операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор связанного бизнес-ресурса</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус операции</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Пояснение статуса</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+              <tr><td><code>created_at</code></td><td>string</td><td>Время создания операции</td></tr>
+              <tr><td><code>updated_at</code></td><td>string</td><td>Время последнего обновления</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_wdr_001"</span>,
+  <span class="json-key">"operation_type"</span>: <span class="json-string">"withdrawal_request"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"wdr_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"AML screening in progress"</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_op_001"</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-string">"2026-05-17T12:00:00Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-05-17T12:03:00Z"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к операции</td></tr>
+              <tr><td><code>404</code></td><td><code>OPERATION_NOT_FOUND</code></td><td>Операция не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7. Примечания</h3>
+        <ul>
+          <li>Все create-операции в данном сценарии являются асинхронными и возвращают <code>202 Accepted</code>.</li>
+          <li><code>hold</code> используется как обязательный механизм резервирования актива до завершения AML и внешнего исполнения.</li>
+          <li><code>client_ref</code> передается в create-операции и сохраняется в бизнес-ресурсе для сквозной идентификации клиента.</li>
+          <li>Конечный клиент не аутентифицируется напрямую в Gateway; Gateway доверяет только подписанным запросам брокерской системы.</li>
+          <li>Полный KYC-профиль клиента не передается в каждом запросе Gateway, но клиентская операция должна быть связана со стабильным <code>client_ref</code>.</li>
+        </ul>
+      </section>
+
+      <section class="section flow-panel" id="deposit-flow">
+        <h2>Deposit Flow</h2>
+
+        <h3>1. Общее описание сценария</h3>
+        <p>
+          Сценарий <code>Deposit Flow</code> предназначен для предоставления брокеру реквизитов на ввод
+          цифрового актива во внешний blockchain-контур в интересах конкретного клиента и для последующего
+          отслеживания состояния созданной заявки.
+        </p>
+        <p>Сценарий включает:</p>
+        <ul>
+          <li>прием подписанного запроса на создание deposit request;</li>
+          <li>проверку брокерского контекста, прав доступа и параметров актива/сети;</li>
+          <li>регистрацию заявки на ввод и связанной асинхронной операции;</li>
+          <li>возврат адреса, QR-реквизитов и срока действия заявки;</li>
+          <li>предоставление статуса заявки и общего статуса операции.</li>
+        </ul>
+        <p>
+          В рамках MVP Broker API Gateway не моделирует весь последующий inbound settlement pipeline,
+          а фиксирует контракт создания заявки, выдачи реквизитов и асинхронного отслеживания состояния.
+        </p>
+
+        <h3>2. Sequence Diagram</h3>
+        <div class="diagram-wrap">
+          <img
+            class="sequence-image"
+            src="../assets/deposit-flow.png"
+            alt="Deposit Flow sequence diagram"
+          />
+        </div>
+
+        <h3>3. Человекочитаемый Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <strong>Шаг 1. Инициация заявки на ввод</strong>
+            Брокерская система инициирует запрос на получение реквизитов для ввода цифрового актива через
+            <code>POST /api/v1/deposit-requests</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 2. Проверка транспортного и интеграционного контекста</strong>
+            Gateway проверяет обязательные заголовки, идентификатор брокера, подпись запроса, временное окно,
+            идемпотентность и право брокера работать в данном активе и сети.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 3. Валидация бизнес-параметров</strong>
+            Gateway валидирует <code>client_ref</code>, <code>asset_code</code>, <code>network_code</code>
+            и <code>external_request_id</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 4. Регистрация заявки</strong>
+            После успешной проверки система регистрирует бизнес-ресурс <code>deposit request</code>
+            и создает связанную асинхронную <code>operation</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 5. Выделение реквизитов на ввод</strong>
+            Gateway подготавливает адрес ввода, QR-представление реквизитов, срок жизни заявки и минимальное
+            количество подтверждений, требуемое для последующей финализации.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 6. Возврат первичного ответа</strong>
+            Gateway возвращает ответ <code>202 Accepted</code> с <code>operation_id</code>,
+            <code>deposit_request_id</code>, адресом, QR-реквизитами, TTL и текущим статусом.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 7. Получение статуса заявки</strong>
+            Брокер может получить детали конкретной заявки через
+            <code>GET /api/v1/deposit-requests/{deposit_request_id}</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 8. Получение статуса операции</strong>
+            Для отслеживания общего состояния обработки брокер может вызывать
+            <code>GET /api/v1/operations/{operation_id}</code>.
+          </div>
+        </div>
+
+        <h3>4. Endpoint 1: Create Deposit Request</h3>
+        <h4>Method and URL</h4>
+        <p><code>POST /api/v1/deposit-requests</code></p>
+
+        <h4>Purpose</h4>
+        <p>Создание новой заявки на получение реквизитов для ввода цифрового актива в интересах клиента брокера.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>Yes</td><td>Уникальный идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>Yes</td><td>Идентификатор брокера во внешнем B2B-контуре</td></tr>
+              <tr><td><code>X-Signature</code></td><td>string</td><td>Yes</td><td>Подпись запроса брокером</td></tr>
+              <tr><td><code>X-Timestamp</code></td><td>string</td><td>Yes</td><td>Временная метка запроса для replay protection</td></tr>
+              <tr><td><code>X-Idempotency-Key</code></td><td>string</td><td>Yes</td><td>Ключ идемпотентности create-операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Request Body</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>client_ref</code></td><td>string</td><td>Yes</td><td>Идентификатор клиента у брокера</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Yes</td><td>Код цифрового актива</td></tr>
+              <tr><td><code>network_code</code></td><td>string</td><td>Yes</td><td>Код blockchain-сети</td></tr>
+              <tr><td><code>external_request_id</code></td><td>string</td><td>Yes</td><td>Бизнес-идентификатор запроса на стороне брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Request</h4>
+        <pre><code>{
+  <span class="json-key">"client_ref"</span>: <span class="json-string">"client_001"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"network_code"</span>: <span class="json-string">"TRON"</span>,
+  <span class="json-key">"external_request_id"</span>: <span class="json-string">"broker_dep_req_001"</span>
+}</code></pre>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>202 Accepted</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор асинхронной операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор заявки на ввод</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус заявки</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Человекочитаемое пояснение текущего статуса</td></tr>
+              <tr><td><code>deposit_address</code></td><td>string</td><td>Адрес для ввода актива</td></tr>
+              <tr><td><code>qr_payload</code></td><td>string</td><td>Строка для построения QR-кода</td></tr>
+              <tr><td><code>qr_code</code></td><td>string</td><td>Ссылка или представление QR-кода</td></tr>
+              <tr><td><code>expires_at</code></td><td>string</td><td>Время окончания действия реквизитов</td></tr>
+              <tr><td><code>ttl_seconds</code></td><td>number</td><td>Срок жизни заявки в секундах</td></tr>
+              <tr><td><code>min_confirmations</code></td><td>number</td><td>Минимальное количество подтверждений сети</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки запроса</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_dep_001"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"dep_req_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"created"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Deposit request accepted for processing"</span>,
+  <span class="json-key">"deposit_address"</span>: <span class="json-string">"TXYZ123456789"</span>,
+  <span class="json-key">"qr_payload"</span>: <span class="json-string">"tron:TXYZ123456789?asset=USDT"</span>,
+  <span class="json-key">"qr_code"</span>: <span class="json-string">"https://api.example.com/qr/dep_req_001.png"</span>,
+  <span class="json-key">"expires_at"</span>: <span class="json-string">"2026-05-17T15:00:00Z"</span>,
+  <span class="json-key">"ttl_seconds"</span>: <span class="json-number">1800</span>,
+  <span class="json-key">"min_confirmations"</span>: <span class="json-number">12</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_dep_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>401</code></td><td><code>UNAUTHORIZED_BROKER_REQUEST</code></td><td>Не пройдена аутентификация запроса брокера</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещено выполнять операцию</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_ASSET_OR_NETWORK</code></td><td>Брокеру недоступен данный asset/network</td></tr>
+              <tr><td><code>409</code></td><td><code>DUPLICATE_REQUEST</code></td><td>Повторный бизнес-запрос</td></tr>
+              <tr><td><code>409</code></td><td><code>REQUEST_OUTSIDE_ALLOWED_TIME_WINDOW</code></td><td>Запрос пришел вне допустимого временного окна</td></tr>
+              <tr><td><code>422</code></td><td><code>VALIDATION_INVALID_ASSET_OR_NETWORK</code></td><td>Некорректный или неподдерживаемый asset/network</td></tr>
+              <tr><td><code>503</code></td><td><code>DEPOSIT_ADDRESS_ALLOCATION_UNAVAILABLE</code></td><td>Недоступен сервис выделения реквизитов на ввод</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Endpoint 2: Get Deposit Request</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/deposit-requests/{deposit_request_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение деталей конкретной заявки на ввод и ее текущего бизнес-статуса.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>deposit_request_id</code></td><td>string</td><td>Yes</td><td>Идентификатор заявки на ввод</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>deposit_request_id</code></td><td>string</td><td>Идентификатор заявки</td></tr>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Связанная асинхронная операция</td></tr>
+              <tr><td><code>client_ref</code></td><td>string</td><td>Идентификатор клиента у брокера</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус заявки</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Код актива</td></tr>
+              <tr><td><code>network_code</code></td><td>string</td><td>Код сети</td></tr>
+              <tr><td><code>deposit_address</code></td><td>string</td><td>Адрес для ввода</td></tr>
+              <tr><td><code>qr_payload</code></td><td>string</td><td>Строка для построения QR-кода</td></tr>
+              <tr><td><code>qr_code</code></td><td>string</td><td>Ссылка или представление QR-кода</td></tr>
+              <tr><td><code>expires_at</code></td><td>string</td><td>Время окончания действия реквизитов</td></tr>
+              <tr><td><code>ttl_seconds</code></td><td>number</td><td>Срок жизни заявки в секундах</td></tr>
+              <tr><td><code>min_confirmations</code></td><td>number</td><td>Минимальное количество подтверждений сети</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"deposit_request_id"</span>: <span class="json-string">"dep_req_001"</span>,
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_dep_001"</span>,
+  <span class="json-key">"client_ref"</span>: <span class="json-string">"client_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"address_allocated"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"network_code"</span>: <span class="json-string">"TRON"</span>,
+  <span class="json-key">"deposit_address"</span>: <span class="json-string">"TXYZ123456789"</span>,
+  <span class="json-key">"qr_payload"</span>: <span class="json-string">"tron:TXYZ123456789?asset=USDT"</span>,
+  <span class="json-key">"qr_code"</span>: <span class="json-string">"https://api.example.com/qr/dep_req_001.png"</span>,
+  <span class="json-key">"expires_at"</span>: <span class="json-string">"2026-05-17T15:00:00Z"</span>,
+  <span class="json-key">"ttl_seconds"</span>: <span class="json-number">1800</span>,
+  <span class="json-key">"min_confirmations"</span>: <span class="json-number">12</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_dep_get_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к ресурсу</td></tr>
+              <tr><td><code>404</code></td><td><code>DEPOSIT_REQUEST_NOT_FOUND</code></td><td>Заявка не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6. Endpoint 3: Get Operation Status</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/operations/{operation_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение статуса асинхронной операции, связанной с обработкой deposit flow.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Yes</td><td>Идентификатор операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор операции</td></tr>
+              <tr><td><code>operation_type</code></td><td>string</td><td>Тип операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор связанного бизнес-ресурса</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус операции</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Пояснение статуса</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+              <tr><td><code>created_at</code></td><td>string</td><td>Время создания операции</td></tr>
+              <tr><td><code>updated_at</code></td><td>string</td><td>Время последнего обновления</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_dep_001"</span>,
+  <span class="json-key">"operation_type"</span>: <span class="json-string">"deposit_request"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"dep_req_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Deposit address allocated and awaiting inbound transfer"</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_op_dep_001"</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-string">"2026-05-17T12:00:00Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-05-17T12:02:00Z"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к операции</td></tr>
+              <tr><td><code>404</code></td><td><code>OPERATION_NOT_FOUND</code></td><td>Операция не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7. Примечания</h3>
+        <ul>
+          <li>Все create-операции в данном сценарии являются асинхронными и возвращают <code>202 Accepted</code>.</li>
+          <li>Реквизиты на ввод имеют ограниченный срок действия и возвращаются вместе с <code>expires_at</code> и <code>ttl_seconds</code>.</li>
+          <li><code>client_ref</code> передается в create-операции и сохраняется в бизнес-ресурсе для сквозной идентификации клиента.</li>
+          <li>Конечный клиент не аутентифицируется напрямую в Gateway; Gateway доверяет только подписанным запросам брокерской системы.</li>
+          <li>Полный KYC-профиль клиента не передается в каждом запросе Gateway, но операция должна быть связана со стабильным <code>client_ref</code>.</li>
+        </ul>
+      </section>
+
+      <section class="section flow-panel" id="balances-flow">
+        <h2>Balances Flow</h2>
+
+        <h3>1. Общее описание сценария</h3>
+        <p>
+          Сценарий <code>Balances Flow</code> предназначен для получения брокером актуального состояния
+          балансов по счету в кастодиальном контуре Депозитария.
+        </p>
+        <p>Сценарий включает:</p>
+        <ul>
+          <li>прием запроса на чтение балансов по account-level идентификатору;</li>
+          <li>проверку принадлежности счета брокеру;</li>
+          <li>возврат агрегированного состояния активов по статусам;</li>
+          <li>предоставление точки чтения для последующих allocation / withdrawal решений.</li>
+        </ul>
+        <p>
+          В рамках MVP сценарий остается broker-level и не раскрывает отдельный client balance view.
+          Он показывает то, как брокер получает подтвержденное состояние доступных, захолдированных
+          и quarantined активов по своему инфраструктурному счету.
+        </p>
+
+        <h3>2. Sequence Diagram</h3>
+        <div class="diagram-wrap">
+          <img
+            class="sequence-image"
+            src="../assets/balances-flow.png"
+            alt="Balances Flow sequence diagram"
+          />
+        </div>
+
+        <h3>3. Человекочитаемый Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <strong>Шаг 1. Запрос балансов</strong>
+            Брокерская система инициирует получение балансов по конкретному инфраструктурному счету через
+            <code>GET /api/v1/accounts/{account_id}/balances</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 2. Проверка транспортного и интеграционного контекста</strong>
+            Gateway проверяет идентификатор брокера, трассировочный контекст и право брокера получать
+            данные именно по этому счету.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 3. Разрешение account-level состояния</strong>
+            Система определяет текущее состояние балансов по активам и формирует агрегаты
+            <code>total</code>, <code>available</code>, <code>held</code> и <code>quarantined</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 4. Возврат ответа</strong>
+            Gateway возвращает брокеру текущее состояние балансов по счету вместе с отметкой времени
+            последнего обновления и идентификатором трассировки.
+          </div>
+        </div>
+
+        <h3>4. Endpoint 1: Get Account Balances</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/accounts/{account_id}/balances</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение текущего account-level состояния активов брокера в кастодиальном контуре.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>account_id</code></td><td>string</td><td>Yes</td><td>Идентификатор брокерского счета в кастодиальном контуре</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>account_id</code></td><td>string</td><td>Идентификатор счета</td></tr>
+              <tr><td><code>balances[]</code></td><td>array</td><td>Список балансов по активам</td></tr>
+              <tr><td><code>balances[].asset_code</code></td><td>string</td><td>Код актива</td></tr>
+              <tr><td><code>balances[].total</code></td><td>number</td><td>Общий объем актива по счету</td></tr>
+              <tr><td><code>balances[].available</code></td><td>number</td><td>Доступный для новых операций объем</td></tr>
+              <tr><td><code>balances[].held</code></td><td>number</td><td>Объем, находящийся в hold</td></tr>
+              <tr><td><code>balances[].quarantined</code></td><td>number</td><td>Объем, ограниченный из-за compliance / quarantine</td></tr>
+              <tr><td><code>updated_at</code></td><td>string</td><td>Время последнего обновления представления баланса</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки запроса</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"account_id"</span>: <span class="json-string">"acc_001"</span>,
+  <span class="json-key">"balances"</span>: [
+    {
+      <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+      <span class="json-key">"total"</span>: <span class="json-number">1150.0</span>,
+      <span class="json-key">"available"</span>: <span class="json-number">1000.0</span>,
+      <span class="json-key">"held"</span>: <span class="json-number">150.0</span>,
+      <span class="json-key">"quarantined"</span>: <span class="json-number">0.0</span>
+    }
+  ],
+  <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-05-17T12:05:00Z"</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_bal_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к указанному счету</td></tr>
+              <tr><td><code>404</code></td><td><code>ACCOUNT_NOT_FOUND</code></td><td>Счет не найден</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Примечания</h3>
+        <ul>
+          <li>Сценарий является синхронным read-only запросом и возвращает <code>200 OK</code>.</li>
+          <li>Текущий MVP показывает broker-level balance view, а не client-level balance breakdown.</li>
+          <li>Поле <code>held</code> важно для downstream операций, таких как withdrawal и exchange allocation.</li>
+          <li>Поле <code>quarantined</code> отражает объем, который ограничен из-за compliance или operational controls.</li>
+        </ul>
+      </section>
+
+      <section class="section flow-panel" id="exchange-allocation-flow">
+        <h2>Exchange Allocation Flow</h2>
+
+        <h3>1. Общее описание сценария</h3>
+        <p>
+          Сценарий <code>Exchange Allocation Flow</code> предназначен для выделения брокеру торгового лимита
+          под биржевой контур на основании доступного обеспечения в кастодиальном контуре Депозитария.
+        </p>
+        <p>Сценарий включает:</p>
+        <ul>
+          <li>прием подписанного запроса на выделение торгового лимита;</li>
+          <li>проверку прав брокера и параметров биржевого контура;</li>
+          <li>резервирование (<code>hold</code>) нужного объема обеспечения;</li>
+          <li>регистрацию allocation resource и асинхронной operation;</li>
+          <li>предоставление статуса самой allocation и общего статуса операции.</li>
+        </ul>
+        <p>
+          В рамках MVP сценарий моделирует broker-level allocation. Он не детализирует внутренний обмен
+          с биржевым контуром, а фиксирует внешний контракт выделения лимита и последующего отслеживания состояния.
+        </p>
+
+        <h3>2. Sequence Diagram</h3>
+        <div class="diagram-wrap">
+          <img
+            class="sequence-image"
+            src="../assets/exchange-allocation-flow.png"
+            alt="Exchange Allocation Flow sequence diagram"
+          />
+        </div>
+
+        <h3>3. Человекочитаемый Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <strong>Шаг 1. Запрос на выделение торгового лимита</strong>
+            Брокерская система инициирует запрос на резервирование обеспечения под биржевой контур через
+            <code>POST /api/v1/exchange-allocations</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 2. Проверка транспортного и интеграционного контекста</strong>
+            Gateway проверяет обязательные заголовки, идентификатор брокера, подпись запроса, допустимое временное окно,
+            идемпотентность и право брокера выполнять allocation в выбранном контуре.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 3. Валидация бизнес-параметров</strong>
+            Gateway валидирует <code>broker_account_id</code>, <code>asset_code</code>, <code>amount</code>,
+            <code>exchange_contour_id</code> и <code>external_request_id</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 4. Регистрация allocation</strong>
+            После успешной проверки система регистрирует бизнес-ресурс <code>exchange allocation</code>
+            и создает связанную асинхронную <code>operation</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 5. Резервирование обеспечения</strong>
+            Необходимый объем обеспечения переводится в состояние <code>hold</code>, чтобы зарезервировать
+            лимит под торговый контур и не допустить повторного использования в других процессах.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 6. Возврат первичного ответа</strong>
+            Gateway возвращает ответ <code>202 Accepted</code> с <code>operation_id</code>,
+            <code>allocation_id</code>, текущим статусом и параметрами холдирования.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 7. Получение статуса allocation</strong>
+            Брокер может запросить детали конкретной allocation через
+            <code>GET /api/v1/exchange-allocations/{allocation_id}</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 8. Получение статуса операции</strong>
+            Для отслеживания общего состояния обработки брокер может вызывать
+            <code>GET /api/v1/operations/{operation_id}</code>.
+          </div>
+        </div>
+
+        <h3>4. Endpoint 1: Create Exchange Allocation</h3>
+        <h4>Method and URL</h4>
+        <p><code>POST /api/v1/exchange-allocations</code></p>
+
+        <h4>Purpose</h4>
+        <p>Создание новой заявки на выделение торгового лимита в выбранный exchange contour.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>Yes</td><td>Уникальный идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>Yes</td><td>Идентификатор брокера во внешнем B2B-контуре</td></tr>
+              <tr><td><code>X-Signature</code></td><td>string</td><td>Yes</td><td>Подпись запроса брокером</td></tr>
+              <tr><td><code>X-Timestamp</code></td><td>string</td><td>Yes</td><td>Временная метка запроса для replay protection</td></tr>
+              <tr><td><code>X-Idempotency-Key</code></td><td>string</td><td>Yes</td><td>Ключ идемпотентности create-операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Request Body</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>broker_account_id</code></td><td>string</td><td>Yes</td><td>Идентификатор брокерского счета</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Yes</td><td>Код цифрового актива, используемого как обеспечение</td></tr>
+              <tr><td><code>amount</code></td><td>number</td><td>Yes</td><td>Объем выделяемого обеспечения</td></tr>
+              <tr><td><code>exchange_contour_id</code></td><td>string</td><td>Yes</td><td>Идентификатор биржевого контура</td></tr>
+              <tr><td><code>external_request_id</code></td><td>string</td><td>Yes</td><td>Бизнес-идентификатор запроса на стороне брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Request</h4>
+        <pre><code>{
+  <span class="json-key">"broker_account_id"</span>: <span class="json-string">"acc_001"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"amount"</span>: <span class="json-number">500.0</span>,
+  <span class="json-key">"exchange_contour_id"</span>: <span class="json-string">"exchange_moex_001"</span>,
+  <span class="json-key">"external_request_id"</span>: <span class="json-string">"broker_alloc_req_001"</span>
+}</code></pre>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>202 Accepted</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор асинхронной операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор allocation resource</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус allocation</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Человекочитаемое пояснение текущего статуса</td></tr>
+              <tr><td><code>hold_status</code></td><td>string</td><td>Статус резервирования обеспечения</td></tr>
+              <tr><td><code>hold_amount</code></td><td>number</td><td>Объем обеспечения, переведенный в hold</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки запроса</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_alloc_001"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"alloc_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"created"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Exchange allocation request accepted for processing"</span>,
+  <span class="json-key">"hold_status"</span>: <span class="json-string">"held"</span>,
+  <span class="json-key">"hold_amount"</span>: <span class="json-number">500.0</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_alloc_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>401</code></td><td><code>UNAUTHORIZED_BROKER_REQUEST</code></td><td>Не пройдена аутентификация запроса брокера</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещено выполнять allocation</td></tr>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_ASSET_OR_NETWORK</code></td><td>Брокеру недоступен данный asset/network или exchange contour</td></tr>
+              <tr><td><code>409</code></td><td><code>BALANCE_INSUFFICIENT_COLLATERAL</code></td><td>Недостаточно обеспечения для выделения лимита</td></tr>
+              <tr><td><code>409</code></td><td><code>DUPLICATE_REQUEST</code></td><td>Повторный бизнес-запрос</td></tr>
+              <tr><td><code>409</code></td><td><code>REQUEST_OUTSIDE_ALLOWED_TIME_WINDOW</code></td><td>Запрос пришел вне допустимого временного окна</td></tr>
+              <tr><td><code>503</code></td><td><code>EXCHANGE_INTEGRATION_UNAVAILABLE</code></td><td>Недоступен exchange integration contour</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Endpoint 2: Get Exchange Allocation</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/exchange-allocations/{allocation_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение деталей конкретной allocation и ее текущего бизнес-статуса.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>allocation_id</code></td><td>string</td><td>Yes</td><td>Идентификатор allocation resource</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>allocation_id</code></td><td>string</td><td>Идентификатор allocation</td></tr>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Связанная асинхронная операция</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус allocation</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Пояснение статуса</td></tr>
+              <tr><td><code>broker_account_id</code></td><td>string</td><td>Идентификатор счета брокера</td></tr>
+              <tr><td><code>asset_code</code></td><td>string</td><td>Код актива</td></tr>
+              <tr><td><code>amount</code></td><td>number</td><td>Объем выделенного обеспечения</td></tr>
+              <tr><td><code>exchange_contour_id</code></td><td>string</td><td>Идентификатор биржевого контура</td></tr>
+              <tr><td><code>hold_status</code></td><td>string</td><td>Статус холдирования</td></tr>
+              <tr><td><code>hold_amount</code></td><td>number</td><td>Объем захолдированного обеспечения</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"allocation_id"</span>: <span class="json-string">"alloc_001"</span>,
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_alloc_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Exchange acknowledgement pending"</span>,
+  <span class="json-key">"broker_account_id"</span>: <span class="json-string">"acc_001"</span>,
+  <span class="json-key">"asset_code"</span>: <span class="json-string">"USDT"</span>,
+  <span class="json-key">"amount"</span>: <span class="json-number">500.0</span>,
+  <span class="json-key">"exchange_contour_id"</span>: <span class="json-string">"exchange_moex_001"</span>,
+  <span class="json-key">"hold_status"</span>: <span class="json-string">"held"</span>,
+  <span class="json-key">"hold_amount"</span>: <span class="json-number">500.0</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_alloc_get_001"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к resource</td></tr>
+              <tr><td><code>404</code></td><td><code>EXCHANGE_ALLOCATION_NOT_FOUND</code></td><td>Allocation не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>6. Endpoint 3: Get Operation Status</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/operations/{operation_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение статуса асинхронной операции, связанной с обработкой exchange allocation flow.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Yes</td><td>Идентификатор операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор операции</td></tr>
+              <tr><td><code>operation_type</code></td><td>string</td><td>Тип операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор связанного бизнес-ресурса</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус операции</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Пояснение статуса</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+              <tr><td><code>created_at</code></td><td>string</td><td>Время создания операции</td></tr>
+              <tr><td><code>updated_at</code></td><td>string</td><td>Время последнего обновления</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_alloc_001"</span>,
+  <span class="json-key">"operation_type"</span>: <span class="json-string">"exchange_allocation"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"alloc_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"Exchange acknowledgement pending"</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_op_alloc_001"</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-string">"2026-05-17T12:10:00Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-05-17T12:12:00Z"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к операции</td></tr>
+              <tr><td><code>404</code></td><td><code>OPERATION_NOT_FOUND</code></td><td>Операция не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7. Примечания</h3>
+        <ul>
+          <li>Сценарий является асинхронным и возвращает <code>202 Accepted</code> на этапе создания allocation.</li>
+          <li><code>hold</code> используется для резервирования обеспечения под торговый лимит.</li>
+          <li>В текущем MVP allocation моделируется на broker-level, а не на client-level.</li>
+          <li>Фактическое подтверждение лимита биржевым контуром не раскрывается в деталях внутри Gateway-документа и остается за границей внешнего API slice.</li>
+        </ul>
+      </section>
+
+      <section class="section flow-panel" id="operation-status-flow">
+        <h2>Operation Status Flow</h2>
+
+        <h3>1. Общее описание сценария</h3>
+        <p>
+          Сценарий <code>Operation Status Flow</code> предназначен для отслеживания состояния ранее созданной
+          асинхронной операции в Broker API Gateway.
+        </p>
+        <p>Сценарий используется для операций, которые не завершаются мгновенно и требуют последующего polling, например:</p>
+        <ul>
+          <li><code>deposit request</code>;</li>
+          <li><code>withdrawal request</code>;</li>
+          <li><code>exchange allocation</code>.</li>
+        </ul>
+        <p>
+          В рамках MVP этот сценарий выступает как единый процессный слой отслеживания и не заменяет
+          просмотр деталей конкретного бизнес-ресурса. Он отвечает на вопрос:
+          <em>“что сейчас происходит с моей операцией?”</em>
+        </p>
+
+        <h3>2. Sequence Diagram</h3>
+        <div class="diagram-wrap">
+          <img
+            class="sequence-image"
+            src="../assets/operation-status-flow.png"
+            alt="Operation Status Flow sequence diagram"
+          />
+        </div>
+
+        <h3>3. Человекочитаемый Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <strong>Шаг 1. Создание асинхронной операции</strong>
+            Брокер ранее инициирует одну из create-операций Gateway и получает в ответе
+            <code>operation_id</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 2. Запрос статуса операции</strong>
+            При необходимости брокер запрашивает состояние обработки через
+            <code>GET /api/v1/operations/{operation_id}</code>.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 3. Проверка доступа</strong>
+            Gateway проверяет, что операция принадлежит запрашивающему брокерскому контуру и может быть
+            раскрыта данному участнику.
+          </div>
+          <div class="flow-step">
+            <strong>Шаг 4. Возврат process-level статуса</strong>
+            Gateway возвращает тип операции, связанный ресурс, текущий статус и пояснение к статусу,
+            а также технические метки времени.
+          </div>
+        </div>
+
+        <h3>4. Endpoint 1: Get Operation Status</h3>
+        <h4>Method and URL</h4>
+        <p><code>GET /api/v1/operations/{operation_id}</code></p>
+
+        <h4>Purpose</h4>
+        <p>Получение текущего process-level статуса по конкретной асинхронной операции.</p>
+
+        <h4>HTTP Headers</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Header</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>X-Request-ID</code></td><td>string</td><td>No</td><td>Идентификатор запроса для трассировки</td></tr>
+              <tr><td><code>X-Broker-ID</code></td><td>string</td><td>No</td><td>Идентификатор брокера</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Path Parameters</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Yes</td><td>Идентификатор асинхронной операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Success Response</h4>
+        <p><strong>HTTP Status:</strong> <code>200 OK</code></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>operation_id</code></td><td>string</td><td>Идентификатор операции</td></tr>
+              <tr><td><code>operation_type</code></td><td>string</td><td>Тип операции</td></tr>
+              <tr><td><code>resource_id</code></td><td>string</td><td>Идентификатор связанного бизнес-ресурса</td></tr>
+              <tr><td><code>status</code></td><td>string</td><td>Текущий статус операции</td></tr>
+              <tr><td><code>status_details</code></td><td>string</td><td>Человекочитаемое пояснение к текущему статусу</td></tr>
+              <tr><td><code>correlation_id</code></td><td>string</td><td>Идентификатор трассировки</td></tr>
+              <tr><td><code>created_at</code></td><td>string</td><td>Время создания операции</td></tr>
+              <tr><td><code>updated_at</code></td><td>string</td><td>Время последнего обновления операции</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Example Success Response</h4>
+        <pre><code>{
+  <span class="json-key">"operation_id"</span>: <span class="json-string">"op_wdr_001"</span>,
+  <span class="json-key">"operation_type"</span>: <span class="json-string">"withdrawal_request"</span>,
+  <span class="json-key">"resource_id"</span>: <span class="json-string">"wdr_001"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"processing"</span>,
+  <span class="json-key">"status_details"</span>: <span class="json-string">"AML screening in progress"</span>,
+  <span class="json-key">"correlation_id"</span>: <span class="json-string">"corr_op_001"</span>,
+  <span class="json-key">"created_at"</span>: <span class="json-string">"2026-05-17T12:00:00Z"</span>,
+  <span class="json-key">"updated_at"</span>: <span class="json-string">"2026-05-17T12:03:00Z"</span>
+}</code></pre>
+
+        <h4>Possible Errors</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HTTP Status</th>
+                <th>Error Code</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>403</code></td><td><code>AUTH_FORBIDDEN_PARTICIPANT</code></td><td>Брокеру запрещен доступ к указанной операции</td></tr>
+              <tr><td><code>404</code></td><td><code>OPERATION_NOT_FOUND</code></td><td>Операция не найдена</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. Примечания</h3>
+        <ul>
+          <li><code>Operation Status Flow</code> является общим сквозным polling-сценарием для всех асинхронных операций Gateway.</li>
+          <li>Он показывает process-level состояние обработки, а не полные детали конкретного бизнес-ресурса.</li>
+          <li>Для просмотра подробной бизнес-модели брокер должен обращаться к соответствующему resource endpoint, например <code>withdrawal-requests/{id}</code> или <code>deposit-requests/{id}</code>.</li>
+          <li>Этот сценарий особенно полезен в модели <code>202 Accepted + operation_id</code>, когда create-операция завершает только этап регистрации workflow.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <script>
+    const flowButtons = document.querySelectorAll(".flow-switch");
+    const flowPanels = document.querySelectorAll(".flow-panel");
+
+    function activateFlow(id) {
+      flowButtons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.flowTarget === id);
+      });
+      flowPanels.forEach((panel) => {
+        panel.classList.toggle("is-active", panel.id === id);
+      });
+    }
+
+    flowButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.flowTarget;
+        activateFlow(id);
+        history.replaceState(null, "", `#${id}`);
+      });
+    });
+
+    const initialFlow = window.location.hash.replace("#", "");
+    if (initialFlow && document.getElementById(initialFlow)) {
+      activateFlow(initialFlow);
+    } else {
+      activateFlow("withdrawal-flow");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Use Case</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --line: #bcc9df;
+      --line-strong: #8fa7cc;
+      --text: #1d2a44;
+      --muted: #5f6f8a;
+      --head-bg: #dfe8f8;
+      --label-bg: #edf3ff;
+      --accent: #173d75;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 Arial, Helvetica, sans-serif;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      padding: 24px 18px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+    }
+
+    .sidebar h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+      color: var(--accent);
+    }
+
+    .sidebar p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-title {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .uc-switch {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #f2f5fb;
+      color: var(--text);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .uc-switch:hover {
+      border-color: var(--line);
+      background: #fff;
+    }
+
+    .uc-switch.is-active {
+      background: var(--label-bg);
+      border-color: var(--line-strong);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 28px 30px 48px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 26px;
+    }
+
+    .panel.is-active {
+      display: block;
+    }
+
+    .uc-title {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .bpmn-block {
+      margin-top: 24px;
+      padding: 18px 18px 8px;
+      border: 1px solid var(--line);
+      background: #fafcff;
+    }
+
+    .bpmn-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      overflow-x: auto;
+    }
+
+    .diagram-wrap svg {
+      width: 100%;
+      height: auto;
+      min-width: 980px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      vertical-align: top;
+      padding: 12px 14px;
+    }
+
+    thead th {
+      background: var(--head-bg);
+      color: var(--accent);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .col-label {
+      width: 28%;
+      background: var(--label-bg);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell-text {
+      white-space: pre-line;
+    }
+
+    ol.compact, ul.compact {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    ol.compact li, ul.compact li {
+      margin: 0 0 6px;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .content {
+        padding: 18px 12px 28px;
+      }
+
+      .panel {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Use Case</h1>
+      <div class="nav-title">Сценарии</div>
+      <div class="nav-links">
+        <button class="uc-switch is-active" data-target="uc-01">UC-01 Deposit</button>
+        <button class="uc-switch" data-target="uc-02">UC-02 Withdrawal</button>
+        <button class="uc-switch" data-target="uc-03">UC-03 Trade Settlement</button>
+        <button class="uc-switch" data-target="uc-04">UC-04 Exchange Allocation</button>
+        <button class="uc-switch" data-target="uc-05">UC-05 Compliance Exception</button>
+        <button class="uc-switch" data-target="uc-06">UC-06 Balance Reconciliation</button>
+        <button class="uc-switch" data-target="uc-07">UC-07 Regulatory Reporting</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="panel is-active" id="uc-01">
+        <h2 class="uc-title">USE CASE: UC-01 — Ввод цифровых активов (Client Asset Deposit)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Параметр</th><th>Описание</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Информационная система Брокера — Б
+Система Депозитария — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>Брокер успешно авторизован в системе Депозитария по защищенному каналу связи (СКЗИ КС2/КС3).</li><li>Договор номинального держания с Брокером активен, счета Брокера в реестре Депозитария не заблокированы.</li><li>Внешние блокчейн-ноды/адаптеры Системы находятся в синхронном рабочем состоянии.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение зачислить цифровые активы клиента в систему.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(Б) Направляет запрос на получение уникального внешнего адреса (реквизитов) для ввода определенного типа цифрового актива, подписанный УКЭП/УНЭП.</li><li>(С) Выполняет успешную валидацию электронной подписи и проверку прав Брокера.</li><li>(С) Генерирует или выделяет из пула уникальный внешний адрес в соответствующей распределенной сети и закрепляет его за Брокером с установкой времени жизни (TTL).</li><li>(С) Направляет выделенный адрес и параметры его TTL Брокеру.</li><li>(Б) Принимает адрес, передает его клиенту и ожидает фактического перевода.</li><li>(С) Обнаруживает появление транзакции на выделенном адресе во внешней блокчейн-сети.</li><li>(С) Фиксирует транзакцию в статусе «В обработке» и ожидает наступления регламентного количества подтверждений сети.</li><li>(С) Выполняет автоматический комплаенс-скоринг адреса отправителя и получает зеленый статус по ФЗ-115.</li><li>(С) После финализации блоков и подтверждения комплаенса увеличивает баланс на субсчете клиента внутри номинального счета Брокера в Internal Ledger.</li><li>(С) Фиксирует операцию в некорректируемом журнале аудита, переводит статус в «Завершен» и отправляет уведомление Брокеру.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Неуспешная валидация</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Выполняет неуспешную валидацию или обнаруживает отсутствие прав у Брокера.</li><li>(С) Отклоняет запрос Брокера.</li><li>(С) Формирует запись об ошибке безопасности в журнале аудита.</li><li>(С) Направляет Брокеру отказ с кодом ошибки.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток B — Истечение времени жизни адреса (TTL)</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Фиксирует, что транзакция от клиента не появилась во внешней сети в течение установленного TTL адреса.</li><li>(С) Автоматически аннулирует привязку внешнего адреса к Брокеру.</li><li>(С) Переводит адрес в статус неактивного или возвращает его в адресный пул.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток C — Критический уровень риска по ФЗ-115</td><td><div class="cell-text">Переход к шагу 8 базового потока.</div><ol class="compact"><li>(С) Получает негативный результат комплаенс-скоринга адреса отправителя с высоким красным уровнем риска.</li><li>(С) Блокирует автоматическое зачисление средств на баланс Брокера.</li><li>(С) Направляет поступившие активы на изолированный системный карантинный счет.</li><li>(С) Присваивает операции статус «Заблокировано комплаенсом» и формирует алерт для Комплаенс-офицера.</li><li>(С) Направляет Брокеру официальное уведомление о приостановке операции до предоставления документов.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Баланс Брокера в Депозитарии увеличен на сумму ввода только после on-chain финализации и успешного комплаенс-контроля.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bpmn-block">
+          <h3 class="bpmn-title">BPMN — UC-01 Asset Deposit</h3>
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 1280 430" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrow-dep" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L9,3 z" fill="#2b2b2b"/>
+                </marker>
+              </defs>
+              <rect x="1" y="1" width="1278" height="428" fill="#fff" stroke="#9bb67e"/>
+              <rect x="1" y="1" width="1278" height="28" fill="#e8f2df" stroke="#9bb67e"/>
+              <text x="640" y="20" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">Ввод цифровых активов</text>
+              <line x1="0" y1="175" x2="1280" y2="175" stroke="#9bb67e"/>
+              <rect x="1" y="29" width="32" height="146" fill="#eef7e7" stroke="#9bb67e"/>
+              <rect x="1" y="175" width="32" height="254" fill="#eef7e7" stroke="#9bb67e"/>
+              <text x="24" y="105" transform="rotate(-90 24 105)" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">ИС Брокера</text>
+              <text x="24" y="302" transform="rotate(-90 24 302)" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">Система Депозитария</text>
+
+              <circle cx="100" cy="110" r="22" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <circle cx="100" cy="110" r="12" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="100" y="150" text-anchor="middle" font-size="16" font-family="Arial">Запрос</text>
+              <text x="100" y="170" text-anchor="middle" font-size="16" font-family="Arial">реквизитов</text>
+
+              <rect x="210" y="72" rx="14" ry="14" width="200" height="84" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="310" y="108" text-anchor="middle" font-size="16" font-family="Arial">Получение адреса,</text>
+              <text x="310" y="132" text-anchor="middle" font-size="16" font-family="Arial">QR и TTL</text>
+
+              <rect x="1000" y="72" rx="14" ry="14" width="220" height="84" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1110" y="108" text-anchor="middle" font-size="16" font-family="Arial">Передача реквизитов</text>
+              <text x="1110" y="132" text-anchor="middle" font-size="16" font-family="Arial">клиенту</text>
+
+              <rect x="210" y="238" rx="14" ry="14" width="220" height="88" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="320" y="276" text-anchor="middle" font-size="16" font-family="Arial">Валидация подписи</text>
+              <text x="320" y="300" text-anchor="middle" font-size="16" font-family="Arial">и прав брокера</text>
+
+              <polygon points="500,282 535,247 570,282 535,317" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="535" y="356" text-anchor="middle" font-size="15" font-family="Arial">Запрос</text>
+              <text x="535" y="376" text-anchor="middle" font-size="15" font-family="Arial">валиден?</text>
+
+              <rect x="630" y="228" rx="14" ry="14" width="220" height="108" fill="#e7f3df" stroke="#8bb56e" stroke-width="2"/>
+              <text x="740" y="272" text-anchor="middle" font-size="16" font-family="Arial">Выделение адреса</text>
+              <text x="740" y="296" text-anchor="middle" font-size="16" font-family="Arial">и установка TTL</text>
+
+              <rect x="900" y="242" rx="14" ry="14" width="210" height="84" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1005" y="278" text-anchor="middle" font-size="16" font-family="Arial">Мониторинг входящей</text>
+              <text x="1005" y="302" text-anchor="middle" font-size="16" font-family="Arial">транзакции</text>
+
+              <rect x="900" y="352" rx="14" ry="14" width="210" height="74" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1005" y="384" text-anchor="middle" font-size="16" font-family="Arial">Подтверждения</text>
+              <text x="1005" y="406" text-anchor="middle" font-size="16" font-family="Arial">и AML-проверка</text>
+
+              <rect x="1150" y="352" rx="14" ry="14" width="90" height="74" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1195" y="384" text-anchor="middle" font-size="16" font-family="Arial">Зачисление</text>
+              <text x="1195" y="406" text-anchor="middle" font-size="16" font-family="Arial">в Ledger</text>
+
+              <circle cx="1255" cy="389" r="18" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>
+              <circle cx="1255" cy="389" r="10" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+
+              <line x1="122" y1="110" x2="210" y2="110" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="320" y1="156" x2="320" y2="238" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="430" y1="282" x2="500" y2="282" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="570" y1="282" x2="630" y2="282" stroke="#6c9c52" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="850" y1="282" x2="900" y2="282" stroke="#6c9c52" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="1005" y1="326" x2="1005" y2="352" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="1110" y1="389" x2="1150" y2="389" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="1240" y1="389" x2="1237" y2="389" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-dep)"/>
+              <line x1="740" y1="228" x2="740" y2="114" stroke="#6c9c52" stroke-width="2"/>
+              <line x1="740" y1="114" x2="1000" y2="114" stroke="#6c9c52" stroke-width="2" marker-end="url(#arrow-dep)"/>
+
+              <text x="578" y="268" font-size="14" font-family="Arial">Да</text>
+              <text x="525" y="236" font-size="14" font-family="Arial">Нет</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-02">
+        <h2 class="uc-title">USE CASE: UC-02 — Вывод цифровых активов (Client Asset Withdrawal)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Информационная система Брокера — Б
+Система Депозитария — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>ИС Брокера успешно авторизована в системе Депозитария по защищенному каналу связи (СКЗИ КС2/КС3).</li><li>Должностное лицо Брокера владеет валидным ключом УКЭП/УНЭП для подписания бизнес-поручений.</li><li>На соответствующем номинальном счете Брокера в Internal Ledger имеется положительный баланс активов.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение вывести цифровые активы из системы.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(Б) Направляет в Депозитарий поручение на вывод активов с указанием типа актива, суммы и внешнего адреса получателя, подписанное УКЭП/УНЭП.</li><li>(С) Выполняет успешную валидацию электронной подписи и проверку прав Брокера.</li><li>(С) Проверяет баланс и фиксирует наличие достаточного объема свободных активов на счете Брокера.</li><li>(С) Выполняет мгновенное холдирование запрашиваемой суммы на счете Брокера во внутреннем реестре.</li><li>(С) Отправляет запрос на комплаенс-скоринг внешнего адреса получателя в ИС AML-провайдера.</li><li>(С) Получает ответ от AML-провайдера со статусом допустимого риска.</li><li>(С) Переводит поручение в статус «Одобрено» и передает транзакцию на исполнение во внешнюю блокчейн-сеть.</li><li>(С) Обнаруживает транзакцию в блокчейн-сети и ожидает регламентного количества подтверждений.</li><li>(С) После финализации блоков производит окончательное списание захолдированной суммы с номинального счета Брокера.</li><li>(С) Фиксирует операцию в некорректируемом журнале аудита, переводит статус в «Завершен» и отправляет уведомление Брокеру.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Неуспешная валидация подписи</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Выполняет неуспешную валидацию электронной подписи или обнаруживает отсутствие прав у должностного лица.</li><li>(С) Отклоняет поручение Брокера без холдирования средств.</li><li>(С) Формирует запись об инциденте безопасности в журнале аудита.</li><li>(С) Направляет Брокеру отказ с кодом ошибки.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток B — Недостаточно средств</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Обнаруживает, что свободный остаток на счете Брокера меньше запрашиваемой суммы вывода.</li><li>(С) Отклоняет поручение Брокера в связи с запретом технического овердрафта.</li><li>(С) Присваивает поручению статус «Отклонено: Недостаточно средств».</li><li>(С) Направляет Брокеру соответствующее уведомление.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток C — Высокий риск по ФЗ-115</td><td><div class="cell-text">Переход к шагу 5 базового потока.</div><ol class="compact"><li>(С) Получает ответ от AML-провайдера о критическом уровне риска внешнего адреса получателя.</li><li>(С) Блокирует запуск транзакции во внешнюю блокчейн-сеть.</li><li>(С) Изменяет статус поручения на «Заблокировано комплаенсом» и сохраняет холд средств на счете Брокера.</li><li>(С) Формирует запись в журнале аудита и генерирует алерт для Комплаенс-офицера Депозитария.</li><li>(С) Направляет Брокеру официальное уведомление о приостановке операции вывода до прохождения ручной проверки.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Запрошенная сумма либо успешно выводится во внешнюю сеть после полного цикла контроля, либо остается в управляемом блокирующем статусе.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="bpmn-block">
+          <h3 class="bpmn-title">BPMN — UC-02 Asset Withdrawal</h3>
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 1360 430" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrow-wdr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L9,3 z" fill="#2b2b2b"/>
+                </marker>
+              </defs>
+              <rect x="1" y="1" width="1358" height="428" fill="#fff" stroke="#9bb67e"/>
+              <rect x="1" y="1" width="1358" height="28" fill="#e8f2df" stroke="#9bb67e"/>
+              <text x="680" y="20" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">Вывод цифровых активов</text>
+              <line x1="0" y1="175" x2="1360" y2="175" stroke="#9bb67e"/>
+              <rect x="1" y="29" width="32" height="146" fill="#eef7e7" stroke="#9bb67e"/>
+              <rect x="1" y="175" width="32" height="254" fill="#eef7e7" stroke="#9bb67e"/>
+              <text x="24" y="105" transform="rotate(-90 24 105)" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">ИС Брокера</text>
+              <text x="24" y="302" transform="rotate(-90 24 302)" text-anchor="middle" font-size="18" font-family="Arial" fill="#2b2b2b">Система Депозитария</text>
+
+              <circle cx="100" cy="110" r="22" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <circle cx="100" cy="110" r="12" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="100" y="150" text-anchor="middle" font-size="16" font-family="Arial">Поручение</text>
+              <text x="100" y="170" text-anchor="middle" font-size="16" font-family="Arial">на вывод</text>
+
+              <rect x="180" y="240" rx="14" ry="14" width="210" height="88" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="285" y="278" text-anchor="middle" font-size="16" font-family="Arial">Валидация подписи</text>
+              <text x="285" y="302" text-anchor="middle" font-size="16" font-family="Arial">и прав</text>
+
+              <polygon points="450,284 485,249 520,284 485,319" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="485" y="356" text-anchor="middle" font-size="15" font-family="Arial">Запрос</text>
+              <text x="485" y="376" text-anchor="middle" font-size="15" font-family="Arial">валиден?</text>
+
+              <rect x="580" y="240" rx="14" ry="14" width="220" height="88" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="690" y="278" text-anchor="middle" font-size="16" font-family="Arial">Проверка</text>
+              <text x="690" y="302" text-anchor="middle" font-size="16" font-family="Arial">свободного остатка</text>
+
+              <polygon points="860,284 895,249 930,284 895,319" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="895" y="356" text-anchor="middle" font-size="15" font-family="Arial">Средств</text>
+              <text x="895" y="376" text-anchor="middle" font-size="15" font-family="Arial">достаточно?</text>
+
+              <rect x="990" y="232" rx="14" ry="14" width="200" height="104" fill="#e7f3df" stroke="#8bb56e" stroke-width="2"/>
+              <text x="1090" y="274" text-anchor="middle" font-size="16" font-family="Arial">Холдирование</text>
+              <text x="1090" y="298" text-anchor="middle" font-size="16" font-family="Arial">суммы</text>
+
+              <rect x="180" y="72" rx="14" ry="14" width="240" height="84" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="300" y="108" text-anchor="middle" font-size="16" font-family="Arial">Получение статуса</text>
+              <text x="300" y="132" text-anchor="middle" font-size="16" font-family="Arial">и уведомления</text>
+
+              <rect x="990" y="362" rx="14" ry="14" width="200" height="74" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1090" y="394" text-anchor="middle" font-size="16" font-family="Arial">AML / скоринг</text>
+              <text x="1090" y="416" text-anchor="middle" font-size="16" font-family="Arial">адреса</text>
+
+              <rect x="1210" y="362" rx="14" ry="14" width="100" height="74" fill="#fff" stroke="#2b2b2b" stroke-width="2"/>
+              <text x="1260" y="394" text-anchor="middle" font-size="16" font-family="Arial">Передача</text>
+              <text x="1260" y="416" text-anchor="middle" font-size="16" font-family="Arial">в сеть</text>
+
+              <circle cx="1330" cy="399" r="18" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>
+              <circle cx="1330" cy="399" r="10" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+
+              <line x1="122" y1="110" x2="180" y2="110" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="285" y1="156" x2="285" y2="240" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="390" y1="284" x2="450" y2="284" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="520" y1="284" x2="580" y2="284" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="800" y1="284" x2="860" y2="284" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="930" y1="284" x2="990" y2="284" stroke="#6c9c52" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="1090" y1="336" x2="1090" y2="362" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="1190" y1="399" x2="1210" y2="399" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="1310" y1="399" x2="1312" y2="399" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+              <line x1="1260" y1="362" x2="1260" y2="114" stroke="#2b2b2b" stroke-width="2"/>
+              <line x1="1260" y1="114" x2="420" y2="114" stroke="#2b2b2b" stroke-width="2" marker-end="url(#arrow-wdr)"/>
+
+              <text x="528" y="270" font-size="14" font-family="Arial">Да</text>
+              <text x="475" y="238" font-size="14" font-family="Arial">Нет</text>
+              <text x="938" y="270" font-size="14" font-family="Arial">Да</text>
+              <text x="885" y="238" font-size="14" font-family="Arial">Нет</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-03">
+        <h2 class="uc-title">USE CASE: UC-03 — Расчеты по результатам торгов (Trade Settlement)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Клиринговая организация / Клиринг — К
+Система Депозитария — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>Информационная система Клиринга успешно авторизована по защищенному каналу связи (СКЗИ КС2/КС3).</li><li>Должностные лица Клиринга обладают валидными ключами УКЭП для финализации клирингового пула.</li><li>Торговая сессия на Бирже закрыта, неттинг-ведомости сформированы и сбалансированы клиринговым центром.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение провести клиринговые расчеты по результатам торгов.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(К) Направляет в Депозитарий утвержденный расчетный пул в виде settlement instructions, подписанный УКЭП.</li><li>(С) Выполняет успешную валидацию подписи Клиринговой организации и проверку полномочий.</li><li>(С) Проводит автоматический контроль покрытия под исполнение всей ведомости целиком.</li><li>(С) Блокирует активы на всех задействованных счетах Брокеров-дебиторов.</li><li>(С) Запускает процедуру атомарного переоформления прав внутри Internal Ledger.</li><li>(С) Фиксирует завершение межбалансовых расчетов как единое неделимое off-chain событие.</li><li>(С) Снимает временные блокировки, наложенные на период проведения пересчета.</li><li>(С) Записывает изменения по каждому затронутому счету и субсчету в журнал аудита.</li><li>(С) Переводит статус расчетного пула в «Завершен» и отправляет уведомление ИС Клиринга и ИС Брокеров.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Неуспешная валидация подписи Клиринга</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Выполняет неуспешную валидацию подписи расчетного пула или выявляет отзыв сертификата.</li><li>(С) Полностью отклоняет расчетный пул без изменения внутренних балансов участников.</li><li>(С) Регистрирует критическую ошибку безопасности в журнале аудита.</li><li>(С) Направляет Клирингу официальный отказ с кодом ошибки.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток B — Дефицит покрытия</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Обнаруживает нехватку свободного остатка активов хотя бы на одном номинальном счете Брокера.</li><li>(С) Отклоняет исполнение всего расчетного пула на основании принципа неделимости.</li><li>(С) Присваивает расчетному пулу статус «Отклонено: Дефицит обеспечения».</li><li>(С) Формирует запись в журнале аудита и направляет уведомление в ИС Клиринга.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Взаиморасчеты между Брокерами либо исполняются атомарно и полностью, либо расчетный пул не исполняется вообще.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-04">
+        <h2 class="uc-title">USE CASE: UC-04 — Выделение торговых лимитов для Биржи (Exchange Allocation Hold)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Информационная система Брокера — Б
+Система Депозитария — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>ИС Брокера авторизована в системе по защищенному каналу связи (СКЗИ КС2/КС3).</li><li>Торговые шлюзы взаимодействия между Депозитарием и Биржей находятся в активном синхронном состоянии.</li><li>На номинальном счете Брокера имеется достаточный объем свободных активов.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение выделить обеспечение под торговлю на Бирже.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(Б) Направляет в Депозитарий поручение на резервирование активов под торговую сессию Биржи, подписанное УКЭП/УНЭП.</li><li>(С) Выполняет успешную валидацию электронной подписи и проверку прав Брокера.</li><li>(С) Проверяет баланс и фиксирует наличие необходимого объема свободных активов.</li><li>(С) Выполняет жесткое целевое холдирование суммы активов с типом «Под торговые лимиты».</li><li>(С) Формирует подтвержденную запись во внутреннем Ledger о фиксации обеспечения.</li><li>(С) Направляет в режиме реального времени подписанное уведомление в ИС Биржи о выделении торгового лимита.</li><li>(С) Ожидает квитанцию от ИС Биржи о корректном обновлении лимитов.</li><li>(С) После получения акцепта переводит поручение Брокера в статус «Завершено», фиксирует событие в журнале аудита и отправляет уведомление Брокеру.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Неуспешная валидация подписи Брокера</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Выполняет неуспешную валидацию подписи или обнаруживает отзыв сертификата должностного лица.</li><li>(С) Отклоняет поручение Брокера на выделение лимитов.</li><li>(С) Формирует запись об инциденте безопасности в журнале аудита.</li><li>(С) Направляет Брокеру отказ с кодом ошибки.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток B — Недостаточно свободных активов</td><td><div class="cell-text">Переход к шагу 1 базового потока.</div><ol class="compact"><li>(С) Обнаруживает, что запрашиваемый объем лимита превышает доступный свободный остаток.</li><li>(С) Отклоняет операцию в связи с невозможностью предоставления необеспеченного лимита.</li><li>(С) Присваивает поручению статус «Отклонено: Дефицит обеспечения».</li><li>(С) Направляет Брокеру соответствующее уведомление.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток C — Таймаут или отказ со стороны Биржи</td><td><div class="cell-text">Переход к шагу 6 базового потока.</div><ol class="compact"><li>(С) Фиксирует отсутствие ответа от ИС Биржи или получает ошибку применения лимита.</li><li>(С) Запускает процедуру отката торгового лимита.</li><li>(С) Снимает целевой холд с активов Брокера и возвращает их в свободный остаток.</li><li>(С) Присваивает операции статус «Ошибка связи с Биржей: Аннулировано».</li><li>(С) Записывает лог технического сбоя в журнал аудита и направляет уведомление в ИС Брокера.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Торговый лимит брокера либо подтверждается и резервируется обеспечением, либо операция откатывается без сохранения allocation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-05">
+        <h2 class="uc-title">USE CASE: UC-05 — Обработка комплаенс-рисков по ФЗ-115 (Compliance Exception Handling)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Система Депозитария — С
+Комплаенс-офицер Депозитария — КО</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>ИС Брокера или системный модуль комплаенс-контроля инициировали проверку в рамках сценариев ввода или вывода.</li><li>Интеграция с внешним AML-провайдером активна либо обновлены локальные санкционные и черные списки.</li><li>Внутренний изолированный карантинный субсчет системы активен и готов к приему активов.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Зафиксирована подозрительная операция или высокий уровень риска по ФЗ-115.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(С) Инициирует автоматическую проверку транзакции или адреса по правилам внутреннего контроля и требованиям ФЗ-115.</li><li>(С) Выявляет несоответствие критериям легитимности.</li><li>(С) Приостанавливает выполнение операции: для ввода блокирует зачисление, для вывода сохраняет hold и запрещает отправку в блокчейн.</li><li>(С) Направляет Брокеру официальное уведомление о приостановке операции и необходимости предоставить документы.</li><li>(С) Формирует критический инцидент для Комплаенс-офицера и переводит транзакцию в блокирующий статус.</li><li>(КО) Проводит ручной анализ предоставленных документов.</li><li>(КО) Принимает положительное решение о легитимности операции и подтверждает его УКЭП.</li><li>(С) Проверяет валидность УКЭП и снимает блокировку с операции.</li><li>(С) Завершает прерванный процесс: переводит активы с карантинного счета либо разблокирует отправку во внешнюю сеть.</li><li>(С) Фиксирует прохождение ручного контроля и отправляет уведомление ИС Брокера.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Отказ в легитимности</td><td><div class="cell-text">Переход к шагу 6 базового потока.</div><ol class="compact"><li>(КО) Принимает решение об отказе в признании операции легитимной.</li><li>(КО) Фиксирует в системе статус «Отказ в выполнении распоряжения на основании ФЗ-115».</li><li>(С) Переводит операцию в финальный статус «Заблокировано по ФЗ-115».</li><li>(С) Принимает меры жесткой изоляции: для вывода аннулирует поручение и блокирует средства, для ввода замораживает активы на карантинном счете.</li><li>(С) Формирует запись в журнале аудита и генерирует отчет для передачи в Росфинмониторинг.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Операция либо успешно разблокируется после ручного контроля, либо получает окончательный блокирующий статус с дальнейшей регуляторной эскалацией.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-06">
+        <h2 class="uc-title">USE CASE: UC-06 — Автоматическая сверка балансов (Custody Balance Reconciliation)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Автоматический планировщик задач Системы / Крон — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>Наступило регламентное время запуска процедуры, например окончание операционного дня.</li><li>Все транзакции по вводу и выводу за текущие сутки переведены в финальные статусы.</li><li>Локальные ноды блокчейн-сетей полностью синхронизированы с внешним контуром.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение запустить автоматическую сверку балансов в системе.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(С) Автоматический планировщик инициирует сессию сквозной сверки кастодиальных остатков платформы.</li><li>(С) Выгружает актуальные балансы по всем номинальным счетам и субсчетам Брокеров из Internal Ledger.</li><li>(С) Запрашивает фактические балансы на внешних адресах и смарт-контрактах во внешних сетях.</li><li>(С) Выполняет математическое сопоставление: внутренний баланс + карантин + захолдированные лимиты на Бирже должны равняться внешнему фактическому балансу.</li><li>(С) Проверяет криптографическую целостность записей и цепочки хэшей внутреннего Ledger.</li><li>(С) Фиксирует совпадение всех расчетных показателей.</li><li>(С) Формирует электронный акт сверки и подписывает его системным ключом УКЭП Депозитария.</li><li>(С) Сохраняет акт сверки в архив и делает запись в журнале аудита.</li><li>(С) Отправляет отчетные квитанции в ИС Брокеров и выгружает данные в модуль регуляторной отчетности.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Обнаружение расхождения балансов</td><td><div class="cell-text">Переход к шагу 4 базового потока.</div><ol class="compact"><li>(С) Фиксирует математическое расхождение между данными внутреннего Ledger и фактическим балансом во внешней блокчейн-сети.</li><li>(С) Блокирует автоматический запуск следующего операционного дня и переводит систему в режим «Технический аудит».</li><li>(С) Приостанавливает обработку автоматических шлюзов на ввод и вывод активов.</li><li>(С) Генерирует критический алерт наивысшего приоритета для дежурного администратора и Комплаенс-контролера.</li><li>(С) Выгружает детальный лог расхождений в изолированный файл инцидента и ожидает ручного вмешательства инженерной команды.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Целостность данных либо подтверждается актом сверки, либо система эскалирует критический технический инцидент и блокирует дальнейшие операции до разбирательства.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="uc-07">
+        <h2 class="uc-title">USE CASE: UC-07 — Формирование регуляторной отчетности (Regulatory Auditing &amp; Reporting)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Параметр</th><th>Описание</th></tr></thead>
+            <tbody>
+              <tr><td class="col-label">Действующие лица</td><td class="cell-text">Автоматический модуль отчетности Системы — С</td></tr>
+              <tr><td class="col-label">Предусловия</td><td><ol class="compact"><li>Операционный день успешно закрыт, а процедура автоматической сверки балансов завершена со статусом «Успешно».</li><li>Все отчетные формы и схемы XML/XBRL от регулятора актуализированы в системе.</li><li>Технологический сертификат УКЭП Депозитария для отправки отчетности в ЦБ активен.</li></ol></td></tr>
+              <tr><td class="col-label">Инициирующее событие</td><td class="cell-text">Принято решение сформировать и отправить регуляторную отчетность.</td></tr>
+              <tr><td class="col-label">Базовый поток шагов</td><td><ol class="compact"><li>(С) Автоматический модуль отчетности по регламенту инициирует сбор данных за прошедший операционный период.</li><li>(С) Агрегирует обезличенные данные о движениях цифровых активов, объемах торгов и комплаенс-инцидентах.</li><li>(С) Формирует файлы отчетности в целевом формате регулятора (XML / XBRL).</li><li>(С) Запускает автоматическую валидацию файлов на соответствие XSD-схемам и логическую непротиворечивость показателей.</li><li>(С) Подписывает прошедшие валидацию файлы технологической УКЭП Депозитария.</li><li>(С) Устанавливает защищенное соединение и отправляет подписанный пакет отчетности во внешний веб-сервис / личный кабинет Банка России.</li><li>(С) Ожидает технологическую квитанцию о доставке и успешном первичном контроле пакета.</li><li>(С) После получения положительной квитанции фиксирует факт сдачи отчетности, сохраняет архивный пакет и делает запись в журнале аудита.</li><li>(С) Выводит статус «Успешно отправлено» в интерфейс Внутреннего аудитора и направляет информационное уведомление руководству.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток A — Техническая ошибка валидации</td><td><div class="cell-text">Переход к шагу 4 базового потока.</div><ol class="compact"><li>(С) Обнаруживает внутреннюю логическую ошибку в показателях или несоответствие XSD-схеме регулятора.</li><li>(С) Блокирует автоматическую отправку поврежденного пакета в ЦБ.</li><li>(С) Изменяет статус задачи на «Ошибка валидации отчетности» и формирует детальный тикет с логом ошибок для Внутреннего аудитора.</li><li>(С) Отправляет экстренное уведомление в ИС техподдержки Депозитария для ручной корректировки данных.</li></ol></td></tr>
+              <tr><td class="col-label">Альтернативный поток B — Отказ или таймаут со стороны ЦБ</td><td><div class="cell-text">Переход к шагу 6 базового потока.</div><ol class="compact"><li>(С) Фиксирует отсутствие связи с сервером ЦБ или получает отрицательную квитанцию.</li><li>(С) Регистрирует инцидент связи в системном журнале и переводит отправку в статус «Ожидание повтора».</li><li>(С) Запускает цикл автоматических повторных попыток отправки с интервалом в 15 минут.</li><li>(С) При исчерпании лимита попыток останавливает автоматический процесс, присваивает статус «Критическая ошибка отправки в ЦБ» и генерирует алерт для Внутреннего аудитора и дежурного администратора.</li></ol></td></tr>
+              <tr><td class="col-label">Постусловие / Результат</td><td class="cell-text">Регуляторная отчетность либо успешно формируется, валидируется и отправляется в ЦБ, либо переводится в режим ручной доработки или резервной отправки.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".uc-switch");
+    const panels = document.querySelectorAll(".panel");
+
+    function activate(id) {
+      buttons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.target === id);
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle("is-active", panel.id === id);
+      });
+      if (window.location.hash !== "#" + id) {
+        history.replaceState(null, "", "#" + id);
+      }
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => activate(button.dataset.target));
+    });
+
+    const initialHash = window.location.hash.replace("#", "");
+    if ([...panels].some((panel) => panel.id === initialHash)) {
+      activate(initialHash);
+    }
+  </script>
+</body>
+</html>

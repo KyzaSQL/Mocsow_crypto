@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADR — Broker API Gateway</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #183153;
+      --muted: #5f6f86;
+      --line: #d9e1ec;
+      --accent: #163a70;
+      --accent-soft: #eaf1fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eef3f9 0%, #f7f9fc 100%);
+      color: var(--text);
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .hero,
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(22, 58, 112, 0.07);
+    }
+
+    .hero { padding: 40px; }
+    .section { margin-top: 28px; padding: 32px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 30px;
+      color: var(--accent);
+    }
+
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px 22px; padding: 0; }
+    li { margin: 8px 0; }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.95em;
+    }
+
+    .mermaid-wrap {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fbfcfe;
+      overflow-x: auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f8fbff;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .hero, .section {
+        padding: 24px;
+        border-radius: 18px;
+      }
+
+      h1 { font-size: 34px; }
+      .subtitle { font-size: 20px; }
+      h2 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">ADR / Service Design</p>
+      <h1>Broker API Gateway</h1>
+      <p class="subtitle">ADR по сервису API Gateway</p>
+    </section>
+
+    <section class="section">
+      <h2>1. Status</h2>
+      <p><strong>Accepted</strong></p>
+    </section>
+
+    <section class="section">
+      <h2>2. Context</h2>
+      <p><code>Broker API Gateway</code> — внешний broker-facing сервис платформы.</p>
+      <p>Через него проходят запросы на <code>deposit</code>, <code>withdrawal</code>, <code>balances</code>, <code>exchange allocation</code> и polling статусов.</p>
+      <p>Сервис должен быть отказоустойчивым, stateless и пригодным для горизонтального масштабирования.</p>
+    </section>
+
+    <section class="section">
+      <h2>3. C4 Level 3</h2>
+      <div class="mermaid-wrap">
+        <pre class="mermaid">
+flowchart LR
+    Broker["Broker Information System"]
+    LB["Load Balancer"]
+
+    subgraph GatewayCluster["Broker API Gateway"]
+        GW1["Instance 1"]
+        GW2["Instance 2"]
+        GW3["Instance 3"]
+    end
+
+    Internal["Internal Platform Services"]
+
+    Broker -->|"HTTPS + signature"| LB
+    LB -->|"least connections / round-robin"| GW1
+    LB -->|"least connections / round-robin"| GW2
+    LB -->|"least connections / round-robin"| GW3
+
+    GW1 --> Internal
+    GW2 --> Internal
+    GW3 --> Internal
+        </pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Decision</h2>
+      <p>Развернуть <code>Broker API Gateway</code> в виде stateless-кластера из трех инстансов за внешним <code>Load Balancer</code>.</p>
+      <p>Для create-операций использовать паттерн <code>accept now / complete later</code>.</p>
+      <p>Для распределения трафика использовать <code>least connections</code> как целевой режим, <code>round-robin</code> как допустимый режим для MVP.</p>
+    </section>
+
+    <section class="section">
+      <h2>5. Functional Requirements</h2>
+      <ul>
+        <li><code>AG-FR-01</code> Принимать broker-facing запросы на <code>deposit</code>, <code>withdrawal</code>, <code>balances</code>, <code>exchange allocation</code>, <code>operations</code>.</li>
+        <li><code>AG-FR-02</code> Валидировать <code>X-Broker-ID</code>, <code>X-Request-ID</code>, <code>X-Signature</code>, <code>X-Timestamp</code>, path и body.</li>
+        <li><code>AG-FR-03</code> Возвращать единый внешний error contract.</li>
+        <li><code>AG-FR-04</code> Возвращать <code>202 Accepted</code> для асинхронных create-операций.</li>
+        <li><code>AG-FR-05</code> Поддерживать idempotency для write-операций.</li>
+        <li><code>AG-FR-06</code> Пробрасывать во внутренний контур <code>broker_id</code>, <code>client_ref</code>, <code>resource_id</code>, <code>operation_id</code>.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>6. Alternatives</h2>
+      <ul>
+        <li>Один экземпляр gateway без балансировщика.</li>
+        <li>Sticky sessions и хранение состояния в памяти инстанса.</li>
+        <li>Полностью синхронная обработка create-операций без async status model.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>7. Consequences</h2>
+      <div class="grid">
+        <div class="metric">
+          <strong>Positive</strong>
+          Горизонтальное масштабирование, отказоустойчивость, изоляция broker-facing нагрузки, предсказуемый внешний контракт.
+        </div>
+        <div class="metric">
+          <strong>Negative</strong>
+          Более сложная эксплуатация, обязательный внешний балансировщик, повышенные требования к observability и idempotency.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>8. NFR</h2>
+      <div class="grid">
+        <div class="metric">
+          <strong>Нагрузка</strong>
+          Sustained load: <code>150 RPS</code> на кластер. Peak: <code>300 RPS</code>. Burst: <code>500 RPS</code> до 1 минуты.
+        </div>
+        <div class="metric">
+          <strong>Нагрузка на инстанс</strong>
+          Целевая рабочая нагрузка: до <code>50 RPS</code> на один gateway-инстанс.
+        </div>
+        <div class="metric">
+          <strong>Latency для GET</strong>
+          <code>P95 &lt; 120 ms</code>, <code>P99 &lt; 250 ms</code>.
+        </div>
+        <div class="metric">
+          <strong>Latency для POST</strong>
+          Время ответа на accept: <code>P95 &lt; 200 ms</code>, <code>P99 &lt; 400 ms</code>.
+        </div>
+        <div class="metric">
+          <strong>Availability</strong>
+          Целевой уровень доступности broker-facing API: <code>99.95%</code>.
+        </div>
+        <div class="metric">
+          <strong>Версионирование</strong>
+          Внешний контракт: минимум <code>/api/v1</code> с backward compatibility внутри major version.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>9. Security</h2>
+      <ul>
+        <li>TLS <code>1.2+</code> обязателен на внешнем контуре.</li>
+        <li>Проверка подписи обязательна для всех юридически значимых create-операций.</li>
+        <li>Допустимое окно по <code>X-Timestamp</code>: <code>±30 секунд</code>.</li>
+        <li>Повторный запрос с тем же <code>X-Idempotency-Key</code> не должен приводить к повторной обработке.</li>
+        <li>Для production-контура желателен <code>IP allowlist</code> по брокерам.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>10. Failure Handling</h2>
+      <ul>
+        <li>Health-check interval: <code>5s</code>.</li>
+        <li>Health-check timeout: <code>2s</code>.</li>
+        <li>Исключать инстанс из балансировки после <code>2</code> подряд failed health-check.</li>
+        <li>Downstream timeout: <code>2s</code>, hard timeout: <code>3s</code>.</li>
+        <li>Retry policy только для внутренних idempotent-вызовов: <code>2 retries</code>, backoff <code>100ms → 300ms</code>.</li>
+        <li>При недоступности downstream возвращать <code>503 Service Unavailable</code>.</li>
+        <li>При превышении лимита брокера возвращать <code>429 Too Many Requests</code>.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>11. Ownership</h2>
+      <ul>
+        <li><strong>Service:</strong> Broker API Gateway</li>
+        <li><strong>Owner:</strong> Integration Platform / API Team</li>
+        <li><strong>Support scope:</strong> broker-facing contract, ingress, validation, idempotency, observability</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      flowchart: {
+        useMaxWidth: true,
+        htmlLabels: true
+      }
+    });
+  </script>
+</body>
+</html>
