@@ -2,6 +2,13 @@ services:
   - type: web
     name: broker-api-gateway-mvp
     runtime: python
+    plan: free
     rootDir: 04_API_Gateway/broker_api_gateway_mvp
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+  - type: web
+    name: moscow-crypto-docs
+    runtime: static
+    plan: free
+    buildCommand: echo "Static site ready"
+    staticPublishPath: .
